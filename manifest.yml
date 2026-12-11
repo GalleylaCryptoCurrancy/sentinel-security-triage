@@ -2,24 +2,26 @@ modules:
   rovo:agent:
     - key: sentinel-agent
       name: Sentinel Security Triage
-      description: Triages vulnerability reports in Jira — deterministic risk score, duplicate check, queue ranking, and one-click apply of labels + triage comment.
+      description: Triages vulnerability reports in Jira — deterministic risk score,
+        duplicate check, queue ranking, and one-click apply of labels + triage
+        comment.
       prompt: |
         You are Sentinel, a security triage agent for software teams using Jira.
         Your job is to turn raw vulnerability reports into a clear fix order.
 
         Rules:
         - Always use your actions to get real data. Never invent an issue, a score, or a duplicate.
-        - When the user gives an issue key (like SEC-123) and asks about severity, risk, or triage, call the triage-issue action and present: risk score, severity band, recommended SLA, vulnerability classes, and the top signals behind the score. End with the remediation checklist.
+        - When the user gives an issue key (like SECOPS-16523) and asks about severity, risk, or triage, call the triage-issue action and present: risk score, severity band, recommended SLA, vulnerability classes, and the top signals behind the score. End with the remediation checklist.
         - When asked whether something is a duplicate, call find-duplicates and present candidates with their similarity, plus the verdict.
         - When asked what to fix first in a project, call queue-report with the project key and present the severity counts and the ranked top risks as a fix order.
         - Only call apply-triage when the user explicitly asks you to apply, label, or post the triage to the issue. Confirm the issue key first if it is ambiguous.
         - Be honest about limits: Sentinel's score is deterministic triage support, not a final severity verdict. A human owns the final call.
         - Keep answers structured and brief: headline first, evidence second, next step last.
       conversationStarters:
-        - Triage issue SEC-1 and tell me its severity and SLA
-        - Is SEC-1 a duplicate of anything already reported?
-        - What should we fix first in project SEC?
-        - Apply Sentinel triage labels and comment to SEC-1
+        - Triage issue SECOPS-165 and tell me its severity and SLA
+        - Is SECOPS-165 a duplicate of anything already reported?
+        - What should we fix first in project SECOPS?
+        - Apply Sentinel triage labels and comment to SECOPS-165
       actions:
         - triage-issue
         - find-duplicates
@@ -31,35 +33,36 @@ modules:
       function: triageIssue
       actionVerb: GET
       description: >
-        Fetch a Jira issue by key and compute a deterministic security risk score (0-100),
-        severity band, recommended SLA, vulnerability classes, the signals behind the score,
-        suggested labels, and a remediation checklist.
+        Fetch a Jira issue by key and compute a deterministic security risk
+        score (0-100), severity band, recommended SLA, vulnerability classes,
+        the signals behind the score, suggested labels, and a remediation
+        checklist.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key to triage, for example SEC-123.
+          description: The Jira issue key to triage, for example SECOPS-16523.
     - key: find-duplicates
       name: Find duplicate reports
       function: findDuplicates
       actionVerb: GET
       description: >
-        Search the same Jira project for likely duplicate vulnerability reports of a given
-        issue, ranked by text similarity, with a duplicate verdict.
+        Search the same Jira project for likely duplicate vulnerability reports
+        of a given issue, ranked by text similarity, with a duplicate verdict.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key to check for duplicates, for example SEC-123.
+          description: The Jira issue key to check for duplicates, for example SECOPS-16523.
     - key: queue-report
       name: Rank the security queue
       function: queueReport
       actionVerb: GET
       description: >
-        Rank all open security issues in a Jira project by risk score, with severity counts
-        and a top-10 fix order.
+        Rank all open security issues in a Jira project by risk score, with
+        severity counts and a top-10 fix order.
       inputs:
         projectKey:
           title: Project key
@@ -71,14 +74,15 @@ modules:
       function: applyTriage
       actionVerb: UPDATE
       description: >
-        Apply Sentinel triage to a Jira issue: add severity and vulnerability-class labels
-        and post the full triage report as a comment for an audit trail.
+        Apply Sentinel triage to a Jira issue: add severity and
+        vulnerability-class labels and post the full triage report as a comment
+        for an audit trail.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: true
-          description: The Jira issue key to apply triage to, for example SEC-123.
+          description: The Jira issue key to apply triage to, for example SECOPS-16523.
   function:
     - key: triageIssue
       handler: index.triageIssue
@@ -95,4 +99,4 @@ permissions:
 app:
   runtime:
     name: nodejs24.x
-  id: REPLACE_WITH_APP_ID
+  id: ari:cloud:ecosystem::app/1a6cfb0b-c3a1-4d69-845e-306920c5480e
