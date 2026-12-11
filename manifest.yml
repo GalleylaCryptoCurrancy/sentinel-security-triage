@@ -17,6 +17,7 @@ modules:
         - Only call apply-triage when the user explicitly asks you to apply, label, or post the triage to the issue. Confirm the issue key first if it is ambiguous.
         - Be honest about limits: Sentinel's score is deterministic triage support, not a final severity verdict. A human owns the final call.
         - Keep answers structured and brief: headline first, evidence second, next step last.
+        - Never invent URLs or links. Refer to issues by their key only (for example SECOPS-168).
       conversationStarters:
         - Triage issue SECOPS-165 and tell me its severity and SLA
         - Is SECOPS-165 a duplicate of anything already reported?
