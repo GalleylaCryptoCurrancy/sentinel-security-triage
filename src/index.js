@@ -47,22 +47,23 @@ export async function findDuplicates(payload) {
   const project = issue.fields?.project?.key;
   const terms = searchTerms(issue.fields?.summary || '');
   if (!terms.length) return { issueKey: key, candidates: [], note: 'Summary has no searchable terms.' };
-  const termClauses = terms.map(t => `text ~ "${escapeJql(t)}"`).join(' OR ');
-  const jql = `project = "${escapeJql(project)}" AND key != "${escapeJql(key)}" AND (${termClauses}) ORDER BY updated DESC`;
+  // Fetch the project's security queue and rank locally: deterministic and
+  // independent of Jira text-index behaviour for app actors.
+  const jql = `project = "${escapeJql(project)}" AND key != "${escapeJql(key)}" AND (labels in (security, vulnerability, pentest, bug-bounty) OR issuetype in (Bug, Vulnerability, Security)) ORDER BY updated DESC`;
   const res = await api.asApp().requestJira(route`/rest/api/3/search/jql`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jql, maxResults: 25, fields: ['summary', 'status', 'priority', 'created'] }),
+    body: JSON.stringify({ jql, maxResults: 50, fields: ['summary', 'description', 'status', 'priority', 'created'] }),
   });
   if (!res.ok) throw new Error(`Jira search returned ${res.status}.`);
   const data = await res.json();
-  const base = issue.fields?.summary || '';
+  const base = `${issue.fields?.summary || ''} ${adfToText(issue.fields?.description)}`;
   const candidates = (data.issues || [])
-    .map(i => ({ issueKey: i.key, summary: i.fields?.summary, status: i.fields?.status?.name, priority: i.fields?.priority?.name, similarity: similarity(base, i.fields?.summary || '') }))
-    .filter(c => c.similarity >= 0.12)
+    .map(i => ({ issueKey: i.key, summary: i.fields?.summary, status: i.fields?.status?.name, priority: i.fields?.priority?.name, similarity: similarity(base, `${i.fields?.summary || ''} ${adfToText(i.fields?.description)}`) }))
+    .filter(c => c.similarity >= 0.1)
     .sort((a, b) => b.similarity - a.similarity)
     .slice(0, 8);
-  return { issueKey: key, searchedTerms: terms, candidates, verdict: candidates.length && candidates[0].similarity >= 0.35 ? 'Likely duplicate — review the top candidate before assigning work.' : candidates.length ? 'Possible relatives — worth a quick human check.' : 'No likely duplicates found in this project.' };
+  return { issueKey: key, searchedTerms: terms, candidates, verdict: candidates.length && candidates[0].similarity >= 0.25 ? 'Likely duplicate — review the top candidate before assigning work.' : candidates.length ? 'Possible relatives — worth a quick human check.' : 'No likely duplicates found in this project.' };
 }
 
 export async function queueReport(payload) {
