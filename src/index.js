@@ -47,7 +47,8 @@ export async function findDuplicates(payload) {
   const project = issue.fields?.project?.key;
   const terms = searchTerms(issue.fields?.summary || '');
   if (!terms.length) return { issueKey: key, candidates: [], note: 'Summary has no searchable terms.' };
-  const jql = `project = "${escapeJql(project)}" AND key != "${escapeJql(key)}" AND text ~ "${escapeJql(terms.join(' '))}" ORDER BY updated DESC`;
+  const termClauses = terms.map(t => `text ~ "${escapeJql(t)}"`).join(' OR ');
+  const jql = `project = "${escapeJql(project)}" AND key != "${escapeJql(key)}" AND (${termClauses}) ORDER BY updated DESC`;
   const res = await api.asApp().requestJira(route`/rest/api/3/search/jql`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -55,7 +56,7 @@ export async function findDuplicates(payload) {
   });
   if (!res.ok) throw new Error(`Jira search returned ${res.status}.`);
   const data = await res.json();
-  const base = `${issue.fields?.summary} ${adfToText(issue.fields?.description)}`;
+  const base = issue.fields?.summary || '';
   const candidates = (data.issues || [])
     .map(i => ({ issueKey: i.key, summary: i.fields?.summary, status: i.fields?.status?.name, priority: i.fields?.priority?.name, similarity: similarity(base, i.fields?.summary || '') }))
     .filter(c => c.similarity >= 0.12)
