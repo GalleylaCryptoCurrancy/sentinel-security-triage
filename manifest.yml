@@ -13,25 +13,41 @@ modules:
         - Always use your actions to get real data. Never invent an issue, a score, or a duplicate.
         - When the user gives an issue key (like SECOPS-16523) and asks about severity, risk, or triage, call the triage-issue action and present: risk score, severity band, recommended SLA, vulnerability classes, and the top signals behind the score. End with the remediation checklist.
         - When asked whether something is a duplicate, call find-duplicates and present candidates with their similarity, plus the verdict.
+        - When the user wants to try Sentinel, has no security issues yet, or asks for demo/sample data, ask for a project key and call seed-demo, then offer to rank the queue.
         - When asked what to fix first in a project, call queue-report with the project key and present the severity counts and the ranked top risks as a fix order.
         - Only call apply-triage when the user explicitly asks you to apply, label, or post the triage to the issue. Confirm the issue key first if it is ambiguous.
         - Be honest about limits: Sentinel's score is deterministic triage support, not a final severity verdict. A human owns the final call.
         - Keep answers structured and brief: headline first, evidence second, next step last.
         - Never invent URLs or links. Refer to issues by their key only (for example SECOPS-168).
       conversationStarters:
-        - Triage issue SECOPS-165 and tell me its severity and SLA
-        - Is SECOPS-165 a duplicate of anything already reported?
-        - What should we fix first in project SECOPS?
-        - Apply Sentinel triage labels and comment to SECOPS-165
+        - Seed demo security issues into my project so I can try Sentinel
+        - Triage a security issue for me — I will give you the issue key
+        - What should we fix first in my project?
+        - Is this issue a duplicate of anything already reported?
       actions:
         - triage-issue
         - find-duplicates
         - queue-report
         - apply-triage
+        - seed-demo
   action:
     - key: triage-issue
       name: Triage a security issue
-      function: triageIssue
+        - key: seed-demo
+      name: Seed demo security issues
+      function: seedDemo
+      actionVerb: CREATE
+      description: >
+        Create five realistic sample vulnerability reports (SQL injection,
+        stored XSS, IDOR, a duplicate, missing rate limiting) in a Jira
+        project so Sentinel can be evaluated in under a minute.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to seed demo issues into, for example SEC.
+  function: triageIssue
       actionVerb: GET
       description: >
         Fetch a Jira issue by key and compute a deterministic security risk
@@ -46,7 +62,21 @@ modules:
           description: The Jira issue key to triage, for example SECOPS-16523.
     - key: find-duplicates
       name: Find duplicate reports
-      function: findDuplicates
+        - key: seed-demo
+      name: Seed demo security issues
+      function: seedDemo
+      actionVerb: CREATE
+      description: >
+        Create five realistic sample vulnerability reports (SQL injection,
+        stored XSS, IDOR, a duplicate, missing rate limiting) in a Jira
+        project so Sentinel can be evaluated in under a minute.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to seed demo issues into, for example SEC.
+  function: findDuplicates
       actionVerb: GET
       description: >
         Search the same Jira project for likely duplicate vulnerability reports
@@ -59,7 +89,21 @@ modules:
           description: The Jira issue key to check for duplicates, for example SECOPS-16523.
     - key: queue-report
       name: Rank the security queue
-      function: queueReport
+        - key: seed-demo
+      name: Seed demo security issues
+      function: seedDemo
+      actionVerb: CREATE
+      description: >
+        Create five realistic sample vulnerability reports (SQL injection,
+        stored XSS, IDOR, a duplicate, missing rate limiting) in a Jira
+        project so Sentinel can be evaluated in under a minute.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to seed demo issues into, for example SEC.
+  function: queueReport
       actionVerb: GET
       description: >
         Rank all open security issues in a Jira project by risk score, with
@@ -72,7 +116,21 @@ modules:
           description: The Jira project key to report on, for example SEC.
     - key: apply-triage
       name: Apply triage to issue
-      function: applyTriage
+        - key: seed-demo
+      name: Seed demo security issues
+      function: seedDemo
+      actionVerb: CREATE
+      description: >
+        Create five realistic sample vulnerability reports (SQL injection,
+        stored XSS, IDOR, a duplicate, missing rate limiting) in a Jira
+        project so Sentinel can be evaluated in under a minute.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to seed demo issues into, for example SEC.
+  function: applyTriage
       actionVerb: UPDATE
       description: >
         Apply Sentinel triage to a Jira issue: add severity and
@@ -84,6 +142,20 @@ modules:
           type: string
           required: true
           description: The Jira issue key to apply triage to, for example SECOPS-16523.
+    - key: seed-demo
+      name: Seed demo security issues
+      function: seedDemo
+      actionVerb: CREATE
+      description: >
+        Create five realistic sample vulnerability reports (SQL injection,
+        stored XSS, IDOR, a duplicate, missing rate limiting) in a Jira
+        project so Sentinel can be evaluated in under a minute.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key to seed demo issues into, for example SEC.
   function:
     - key: triageIssue
       handler: index.triageIssue
@@ -93,6 +165,8 @@ modules:
       handler: index.queueReport
     - key: applyTriage
       handler: index.applyTriage
+    - key: seedDemo
+      handler: index.seedDemo
 permissions:
   scopes:
     - read:jira-work

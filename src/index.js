@@ -117,3 +117,40 @@ export async function applyTriage(payload) {
   if (!com.ok) throw new Error(`Labels applied, but comment failed on ${key} (Jira ${com.status}).`);
   return { ...report(issue, t), applied: { labels, commentPosted: true } };
 }
+
+const DEMO_ISSUES = [
+  { summary: 'Unauthenticated SQL injection in login endpoint allows auth bypass', priority: 'Highest',
+    description: 'The login form concatenates user input into the query. Proof of concept: curl payload with union select returns an admin session without logging in. Production, internet-facing.' },
+  { summary: 'Stored XSS in profile bio field', priority: 'Medium',
+    description: 'Script injection via the bio field executes for anyone viewing the profile. Requires an account to plant the payload.' },
+  { summary: 'IDOR in invoices: access another user account records', priority: 'High',
+    description: 'Changing the invoice id in the URL returns other users data. Broken access control, no ownership check on the server.' },
+  { summary: 'SQL injection in login form bypasses authentication', priority: 'High',
+    description: 'Duplicate report of the login SQL injection: union select payload, unauthenticated access to admin.' },
+  { summary: 'Missing rate limiting on password reset', priority: 'Low',
+    description: 'Password reset endpoint accepts unlimited requests; brute force is possible but slow. No proof of concept yet.' },
+];
+
+export async function seedDemo(payload) {
+  const project = String(payload.projectKey || '').trim().toUpperCase();
+  if (!project) throw new Error('Give me a project key to seed demo issues into, for example SEC.');
+  const created = [];
+  for (const d of DEMO_ISSUES) {
+    const res = await api.asApp().requestJira(route`/rest/api/3/issue`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: {
+        project: { key: project },
+        summary: d.summary,
+        issuetype: { name: 'Bug' },
+        priority: { name: d.priority },
+        labels: ['security', 'sentinel-demo'],
+        description: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: d.description }] }] },
+      } }),
+    });
+    if (!res.ok) throw new Error(`Could not create demo issue in ${project} (Jira ${res.status}). Check the project key exists and Sentinel can write to it.`);
+    const data = await res.json();
+    created.push({ issueKey: data.key, summary: d.summary });
+  }
+  return { projectKey: project, created, nextStep: `Ask me "What should we fix first in project ${project}?" or triage ${created[0].issueKey}.` };
+}
