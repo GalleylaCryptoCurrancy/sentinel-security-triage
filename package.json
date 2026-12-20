@@ -1,14 +1,41 @@
 {
+  "bugs": {
+    "url": "https://github.com/GalleylaCryptoCurrancy/sentinel-security-triage/issues"
+  },
   "dependencies": {
     "@forge/api": "^6.0.0"
   },
-  "description": "Sentinel \u2014 AI security triage agent for Jira (Forge Rovo agent). Codegeist 2026 entry.",
+  "description": "Deterministic verification gate for AI-agent security findings: transparent risk scoring, duplicate detection, and queue ranking. Jira/Forge integration included.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": "./src/triage.js"
+  },
+  "files": [
+    "src/triage.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/GalleylaCryptoCurrancy/sentinel-security-triage#readme",
+  "keywords": [
+    "security",
+    "triage",
+    "vulnerability-management",
+    "ai-agents",
+    "jira",
+    "deterministic-scoring"
+  ],
   "license": "MIT",
   "main": "src/index.js",
   "name": "sentinel-security-triage",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GalleylaCryptoCurrancy/sentinel-security-triage.git"
+  },
   "scripts": {
     "test": "node --test test/triage.test.js test/triage-extended.test.js"
   },
   "type": "module",
-  "version": "1.0.0"
+  "version": "0.1.0"
 }
