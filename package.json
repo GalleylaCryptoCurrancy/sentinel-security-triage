@@ -3,7 +3,7 @@
     "url": "https://github.com/GalleylaCryptoCurrancy/sentinel-security-triage/issues"
   },
   "dependencies": {
-    "@forge/api": "^6.0.0"
+    "@forge/api": "^8.6.1"
   },
   "description": "Deterministic verification gate for AI-agent security findings: transparent risk scoring, duplicate detection, and queue ranking. Jira/Forge integration included.",
   "engines": {
